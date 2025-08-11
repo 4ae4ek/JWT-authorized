@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JWT Auth Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 900px; }
+      h1 { margin-bottom: .5rem; }
+      .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+      fieldset { padding: 1rem; border-radius: .5rem; }
+      input { width: 100%; padding: .5rem; margin: .25rem 0 .5rem; }
+      button { padding: .5rem .75rem; cursor: pointer; }
+      pre { background: #111; color: #eee; padding: .75rem; border-radius: .5rem; overflow: auto; }
+      .row { display:flex; gap:.5rem; align-items:center; }
+      .token { word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <h1>Вход</h1>
+    <p>Введите email и пароль.</p>
+    <div style="max-width:420px">
+      <input id="email" type="email" placeholder="email" />
+      <input id="password" type="password" placeholder="password" />
+      <div class="row">
+        <button id="loginBtn">Войти</button>
+        <a href="/web/forgot-password.html">Забыли пароль?</a>
+      </div>
+      <div style="margin-top:.5rem">
+        Нет аккаунта? <button id="registerBtn">Зарегистрироваться</button>
+      </div>
+    </div>
+
+    <pre id="out"></pre>
+
+    <script src="/web/app.js"></script>
+    <script>
+      const out = document.getElementById('out');
+      function show(x){ out.textContent = typeof x === 'string' ? x : JSON.stringify(x, null, 2); }
+
+      document.getElementById('loginBtn').onclick = async () => {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const form = new URLSearchParams();
+        form.set('username', email); form.set('password', password);
+        const res = await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: form.toString()
+        });
+        if(!res.ok){ show(await res.json()); return; }
+        const data = await res.json();
+        setTokens(data.access_token, data.refresh_token);
+        window.location.href = '/web/home.html';
+      };
+
+      document.getElementById('registerBtn').onclick = async () => {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const res = await fetch('/api/auth/register', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        if(!res.ok){ show(await res.json()); return; }
+        show('Регистрация успешна, теперь войдите.');
+      };
+    </script>
+  </body>
+  </html>
+
+

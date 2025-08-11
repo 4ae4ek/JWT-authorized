@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Профиль</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; }
+      .row { display:flex; gap:.5rem; align-items:center; }
+      a { color: #2563eb; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <h1>Профиль</h1>
+    <p>Вы вошли как: <strong id="email"></strong></p>
+    <div class="row">
+      <a href="/web/change-password.html">Сменить пароль</a>
+      <button onclick="logout()">Выйти</button>
+    </div>
+
+    <script src="/web/app.js"></script>
+    <script>
+      requireAuth();
+      document.getElementById('email').textContent = currentUserEmail() || '';
+    </script>
+  </body>
+  </html>
+
+
